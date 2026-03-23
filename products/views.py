@@ -82,6 +82,12 @@ class ProductFilterView(APIView):
         min_price = request.data.get("min_price")
         max_price = request.data.get("max_price")
 
+        min_rate = request.data.get("min_rate")
+        max_rate = request.data.get("max_rate")
+
+        min_count = request.data.get("min_count")
+        max_count = request.data.get("max_count")
+
         queryset = Product.objects.all()
 
         if category:
@@ -93,18 +99,23 @@ class ProductFilterView(APIView):
         if max_price:
             queryset = queryset.filter(price__lte=max_price)
 
+        if min_rate:
+            queryset = queryset.filter(price__gte=min_rate)
+
+        if max_rate:
+            queryset = queryset.filter(price__lte=max_rate)
+
+        if min_count:
+            queryset = queryset.filter(price__gte=min_count)
+
+        if max_count:
+            queryset = queryset.filter(price__lte=max_count)
+
+        
+
         serializer = ProductSerializer(queryset, many=True)
 
         return Response(serializer.data)
     
 
 
-class ProductList(generics.ListAPIView):
-    queryset = Product.objects.all()
-    serializer_class = ProductSerializer
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = {
-        'category__name': ['exact'],
-        'price': ['gte', 'lte'],
-        'title': ['icontains'],
-    }
